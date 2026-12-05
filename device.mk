@@ -410,4 +410,4 @@ $(call inherit-product, vendor/samsung/m11q/m11q-vendor.mk)
 # the stock imsd helper. Later IMS peers and the Android 13 facade remain
 # intentionally deferred until the package/native gates pass.
 
-$(call inherit-product, device/samsung/m11q/ims/ims.mk)
+# $(call inherit-product, device/samsung/m11q/ims/ims.mk)

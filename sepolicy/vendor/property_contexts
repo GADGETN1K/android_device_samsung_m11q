@@ -9,3 +9,5 @@ vendor.audio.ims.sim2_active		u:object_r:vendor_m11q_audio_ims_prop:s0 exact boo
 persist.ril.interfaceconf.failed	u:object_r:vendor_ril_prop:s0
 persist.radio.psensor.			u:object_r:vendor_sensor_prop:s0
 persist.vendor.nfc.			u:object_r:vendor_nfc_prop:s0
+
+ro.vendor.samsung.variant u:object_r:vendor_samsung_variant_prop:s0 exact string

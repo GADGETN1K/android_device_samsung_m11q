@@ -1,0 +1,11 @@
+on early-init && property:ro.boot.em.model=SM-A115F
+    setprop ro.vendor.samsung.variant a11q
+
+on early-init && property:ro.boot.em.model=SM-A115M
+    setprop ro.vendor.samsung.variant a11q
+
+on early-init && property:ro.boot.em.model=SM-M115F
+    setprop ro.vendor.samsung.variant m11q
+
+on early-init && property:ro.boot.em.model=SM-M115M
+    setprop ro.vendor.samsung.variant m11q

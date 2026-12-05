@@ -37,8 +37,11 @@ PRODUCT_GMS_CLIENTID_BASE := android-samsung-ss
 TARGET_VENDOR := samsung
 TARGET_VENDOR_PRODUCT_NAME := m11q
 
-PRODUCT_BUILD_PROP_OVERRIDES += \
-    PRIVATE_BUILD_DESC="m11qnsxx-user 11 RP1A.200720.012 M115FXXU3BVD1 release-keys"
 
 # Set BUILD_FINGERPRINT variable to be picked up by both system and vendor build.prop
 BUILD_FINGERPRINT := "samsung/m11qnsxx/m11q:11/RP1A.200720.012/M115FXXU3BVD1:user/release-keys"
+
+# Temporary VINTF settings for m11q bring-up.
+PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
+
+PRODUCT_COPY_FILES += device/samsung/m11q/init.samsung.variant.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.samsung.variant.rc

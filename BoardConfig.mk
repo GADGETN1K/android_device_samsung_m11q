@@ -29,7 +29,6 @@ TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := cortex-a53
 
 TARGET_BOARD_SUFFIX := _64
-TARGET_USES_64_BIT_BINDER := true
 
 # Platform
 BOARD_VENDOR := samsung
@@ -87,6 +86,7 @@ TARGET_KERNEL_ARCH := arm64
 TARGET_KERNEL_HEADER_ARCH := arm64
 TARGET_KERNEL_SOURCE := kernel/samsung/sdm450
 TARGET_KERNEL_CONFIG := a11q_open_defconfig
+TARGET_KERNEL_ADDITIONAL_FLAGS += CROSS_COMPILE_ARM32=/usr/bin/arm-linux-gnueabi-
 TARGET_KERNEL_VERSION := 4.9
 
 # Partition Sizes
@@ -259,3 +259,11 @@ WPA_SUPPLICANT_VERSION := VER_0_8_X
 
 # Inherit the proprietary files
 -include vendor/samsung/m11q/BoardConfigVendor.mk
+
+# Use the Android LLVM tools with the legacy kernel makefiles.
+TARGET_KERNEL_ADDITIONAL_FLAGS += AR=llvm-ar NM=llvm-nm OBJDUMP=llvm-objdump \
+    OBJCOPY=llvm-objcopy STRIP=llvm-strip READELF=llvm-readelf
+
+BOARD_USES_FULL_RECOVERY_IMAGE := false
+
+AB_OTA_UPDATER := false

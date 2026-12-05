@@ -51,3 +51,5 @@
 /data/(vendor|system)/silead(/.*)?							u:object_r:silead_fpd_data_file:s0
 /(vendor|system/vendor)/bin/hw/vendor\.focaltech\.fingerprint@1\.0-service		u:object_r:hal_fingerprint_default_exec:s0
 /(vendor|system/vendor)/bin/hw/vendor\.silead\.hardware\.fingerprintext@1\.0-service	u:object_r:hal_fingerprint_default_exec:s0
+
+/dev/ion u:object_r:ion_device:s0
