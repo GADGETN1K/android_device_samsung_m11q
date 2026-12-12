@@ -426,3 +426,5 @@ PRODUCT_PACKAGES += libprotobuf-cpp-lite-3.9.1-vendorcompat:32
 PRODUCT_PACKAGES += libsqlite.vendor:32
 
 PRODUCT_PACKAGES += m11q_displayservice_vndk30
+
+PRODUCT_PACKAGES += libprotobuf-cpp-full-3.9.1-vendorcompat:32
