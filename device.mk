@@ -63,7 +63,6 @@ PRODUCT_PACKAGES += \
 	init.samsung.rc \
     init.m11q.audio_ims.rc \
     init.target.rc \
-    ueventd.qcom.rc \
     init.class_main.sh \
     init.crda.sh \
     init.mdm.sh \
@@ -197,7 +196,7 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@2.0-impl-2.1 \
     android.hardware.memtrack@1.0-impl \
     android.hardware.memtrack@1.0-service \
-    hwcomposer.msm8953 \
+    hwcomposer.qcom \
     gralloc.msm8953 \
     memtrack.msm8953 \
     libdisplayconfig.qti \
@@ -411,5 +410,19 @@ $(call inherit-product, vendor/samsung/m11q/m11q-vendor.mk)
 # intentionally deferred until the package/native gates pass.
 
 # $(call inherit-product, device/samsung/m11q/ims/ims.mk)
+
+# Select the Qualcomm hwcomposer module.
+PRODUCT_VENDOR_PROPERTIES += ro.hardware.hwcomposer=qcom
+
+PRODUCT_COPY_FILES += $(LOCAL_PATH)/rootdir/ueventd.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
+
+# 32-bit GNSS blobs need set_sched_policy.
+PRODUCT_PACKAGES += libprocessgroup.vendor:32
+
+PRODUCT_PACKAGES += android.hardware.nfc@1.0.vendor:32
+
+PRODUCT_PACKAGES += libprotobuf-cpp-lite-3.9.1-vendorcompat:32
+
+PRODUCT_PACKAGES += libsqlite.vendor:32
 
 PRODUCT_PACKAGES += m11q_displayservice_vndk30
