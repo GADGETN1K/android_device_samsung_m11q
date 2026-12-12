@@ -1,0 +1,84 @@
+diff --git a/camera/common/default/CameraModule.cpp b/camera/common/default/CameraModule.cpp
+index 9e5c21fccb..faed849d94 100644
+--- a/camera/common/default/CameraModule.cpp
++++ b/camera/common/default/CameraModule.cpp
+@@ -18,6 +18,10 @@
+ #define ATRACE_TAG ATRACE_TAG_CAMERA
+ // #define LOG_NDEBUG 0
+ 
++#include <dlfcn.h>
++#include <string.h>
++#include <stddef.h>
++#include <stdint.h>
+ #include <utils/Trace.h>
+ #include <aidl/android/hardware/graphics/common/PixelFormat.h>
+ 
+@@ -225,7 +229,35 @@ CameraModule::CameraModule(camera_module_t* module) : mNumberOfCameras(0) {
+         ALOGE("%s: camera hardware module must not be null", __FUNCTION__);
+         assert(0);
+     }
++    mRawModule = module;
+     mModule = module;
++#if defined(__arm__)
++    Dl_info torchInfo{};
++    if (module->common.module_api_version == CAMERA_MODULE_API_VERSION_2_4 &&
++            module->set_torch_mode == nullptr && module->init != nullptr &&
++            dladdr(reinterpret_cast<const void*>(module->init), &torchInfo) &&
++            torchInfo.dli_fname && torchInfo.dli_sname &&
++            strcmp(torchInfo.dli_fname, "/vendor/lib/hw/camera.msm8953.so") == 0 &&
++            strcmp(torchInfo.dli_sname,
++                    "_ZN7qcamera15QCamera2Factory14set_torch_modeEPKcb") == 0) {
++        // Samsung inserts get_cam_pos immediately after get_number_of_cameras.
++        static_assert(offsetof(camera_module_t, get_camera_info) == 0x84);
++        static_assert(offsetof(camera_module_t, init) == 0x98);
++        mSamsungModule.common = module->common;
++        mSamsungModule.get_number_of_cameras = module->get_number_of_cameras;
++        const auto* raw = reinterpret_cast<const unsigned char*>(module);
++        memcpy(&mSamsungModule.get_camera_info, raw + 0x88,
++                sizeof(mSamsungModule.get_camera_info));
++        memcpy(&mSamsungModule.set_callbacks, raw + 0x8c,
++                sizeof(mSamsungModule.set_callbacks));
++        memcpy(&mSamsungModule.get_vendor_tag_ops, raw + 0x90,
++                sizeof(mSamsungModule.get_vendor_tag_ops));
++        memcpy(&mSamsungModule.set_torch_mode, raw + 0x98,
++                sizeof(mSamsungModule.set_torch_mode));
++        mModule = &mSamsungModule;
++        ALOGI("Using Samsung msm8953 camera callback layout");
++    }
++#endif
+ }
+ 
+ CameraModule::~CameraModule() {
+@@ -377,7 +409,7 @@ int CameraModule::getDeviceVersion(int cameraId) {
+ int CameraModule::open(const char* id, struct hw_device_t** device) {
+     int res;
+     ATRACE_BEGIN("camera_module->open");
+-    res = filterOpenErrorCode(mModule->common.methods->open(&mModule->common, id, device));
++    res = filterOpenErrorCode(mRawModule->common.methods->open(&mRawModule->common, id, device));
+     ATRACE_END();
+     return res;
+ }
+@@ -392,7 +424,7 @@ bool CameraModule::isOpenLegacyDefined() const {
+ int CameraModule::openLegacy(const char* id, uint32_t halVersion, struct hw_device_t** device) {
+     int res;
+     ATRACE_BEGIN("camera_module->open_legacy");
+-    res = mModule->open_legacy(&mModule->common, id, halVersion, device);
++    res = mModule->open_legacy(&mRawModule->common, id, halVersion, device);
+     ATRACE_END();
+     return res;
+ }
+diff --git a/camera/common/default/include/CameraModule.h b/camera/common/default/include/CameraModule.h
+index 5c1f8ec848..8968613431 100644
+--- a/camera/common/default/include/CameraModule.h
++++ b/camera/common/default/include/CameraModule.h
+@@ -82,6 +82,10 @@ class CameraModule : public RefBase {
+                                     const Vector<int32_t>& appendKeys);
+     status_t filterOpenErrorCode(status_t err);
+     camera_module_t* mModule;
++    camera_module_t* mRawModule;
++#if defined(__arm__)
++    camera_module_t mSamsungModule{};
++#endif
+     int mNumberOfCameras;
+     KeyedVector<int, camera_info> mCameraInfoMap;
+     KeyedVector<int, int> mDeviceVersionMap;
