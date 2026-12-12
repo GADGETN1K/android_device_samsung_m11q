@@ -1,0 +1,90 @@
+diff --git a/init/Android.bp b/init/Android.bp
+index 5a68ddb2d..1bfeff3a0 100644
+--- a/init/Android.bp
++++ b/init/Android.bp
+@@ -247,6 +247,7 @@ cc_defaults {
+     ],
+     whole_static_libs: [
+         "libcap",
++        "libkeyutils",
+     ] + select(soong_config_variable("libinit", "vendor_init_lib"), {
+         any @ flag_val: [flag_val],
+         default: [],
+diff --git a/init/fscrypt_init_extensions.cpp b/init/fscrypt_init_extensions.cpp
+index 6a561e54c..fbd818957 100644
+--- a/init/fscrypt_init_extensions.cpp
++++ b/init/fscrypt_init_extensions.cpp
+@@ -34,12 +34,28 @@
+ #include <cutils/properties.h>
+ #include <cutils/sockets.h>
+ #include <fscrypt/fscrypt.h>
++#include <keyutils.h>
+ #include <logwrap/logwrap.h>
+ 
+ #define TAG "fscrypt"
+ 
+ using namespace android::fscrypt;
+ 
++bool FscryptInstallKeyring() {
++    if (keyctl_search(KEY_SPEC_SESSION_KEYRING, "keyring", "fscrypt", 0) != -1) {
++        LOG(INFO) << "Keyring is already created";
++        return true;
++    }
++    key_serial_t device_keyring = add_key("keyring", "fscrypt", 0, 0, KEY_SPEC_SESSION_KEYRING);
++
++    if (device_keyring == -1) {
++        PLOG(ERROR) << "Failed to create keyring";
++        return false;
++    }
++    LOG(INFO) << "Keyring created with id " << device_keyring << " in process " << getpid();
++    return true;
++}
++
+ // TODO(b/139378601): use a single central implementation of this.
+ static void delete_dir_contents(const std::string& dir) {
+     char* const paths[2] = {const_cast<char*>(dir.c_str()), nullptr};
+diff --git a/init/fscrypt_init_extensions.h b/init/fscrypt_init_extensions.h
+index 5e0269a3b..d357bb2fd 100644
+--- a/init/fscrypt_init_extensions.h
++++ b/init/fscrypt_init_extensions.h
+@@ -25,5 +25,6 @@ enum class FscryptAction {
+     kDeleteIfNecessary,
+ };
+ 
++bool FscryptInstallKeyring();
+ bool FscryptSetDirectoryPolicy(const std::string& ref_basename, FscryptAction action,
+                                const std::string& dir);
+diff --git a/init/init.cpp b/init/init.cpp
+index aec2688fc..ee410c8c8 100644
+--- a/init/init.cpp
++++ b/init/init.cpp
+@@ -15,6 +15,7 @@
+  */
+ 
+ #include "init.h"
++#include "fscrypt_init_extensions.h"
+ 
+ #include <dirent.h>
+ #include <fcntl.h>
+@@ -51,6 +52,7 @@
+ #include <android-base/stringprintf.h>
+ #include <android-base/strings.h>
+ #include <android-base/thread_annotations.h>
++#include <keyutils.h>
+ #include <com_android_apex_flags.h>
+ #include <fs_avb/fs_avb.h>
+ #include <fs_mgr_vendor_overlay.h>
+@@ -1106,6 +1108,13 @@ int SecondStageMain(int argc, char** argv) {
+                    << " to /proc/1/oom_score_adj: " << result.error();
+     }
+ 
++    // Set up the legacy fscrypt keyring before starting child services.
++    if (keyctl_get_keyring_ID(KEY_SPEC_SESSION_KEYRING, 1) < 0) {
++        PLOG(ERROR) << "Failed to create the legacy session keyring";
++    } else if (!FscryptInstallKeyring()) {
++        LOG(ERROR) << "Failed to initialize the legacy fscrypt keyring early";
++    }
++
+     // Indicate that booting is in progress to background fw loaders, etc.
+     close(open("/dev/.booting", O_WRONLY | O_CREAT | O_CLOEXEC, 0000));
+ 

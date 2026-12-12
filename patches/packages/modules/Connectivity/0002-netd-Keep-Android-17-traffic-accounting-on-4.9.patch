@@ -1,0 +1,56 @@
+diff --git a/bpf/progs/netd.c b/bpf/progs/netd.c
+index 18c6f330a8..7b80841fc5 100644
+--- a/bpf/progs/netd.c
++++ b/bpf/progs/netd.c
+@@ -1007,12 +1007,6 @@ DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_4, 5_10, 25Q2, 25Q4)
+     return bpf_traffic_account(skb, INGRESS, KVER_5_4, API(25Q2));
+ }
+ 
+-// Keep the Android 25Q2 traffic-accounting program for Android 17 on 5.4.
+-DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_4, 5_10, 26Q2, 26Q3)
+-(struct __sk_buff* skb) {
+-    return bpf_traffic_account(skb, INGRESS, KVER_5_4, API(25Q2));
+-}
+-
+ // Android U/V 5.10+ (tracing)
+ DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 5_10, INF, U, 25Q2)
+ (struct __sk_buff* skb) {
+@@ -1037,6 +1031,12 @@ DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 4_9, 4_19, T, V)
+     return bpf_traffic_account(skb, INGRESS, KVER_4_9, API(T));
+ }
+ 
++// Keep legacy traffic accounting on Android 17.0.
++DEFINE_NETD_BPF_PROG_RANGES(ingress, stats, 4_9, 4_14, 26Q2, 26Q3)
++(struct __sk_buff* skb) {
++    return bpf_traffic_account(skb, INGRESS, KVER_4_9, API(T));
++}
++
+ // ----- egress/stats -----
+ 
+ // Android 26Q2+ 6.1+ (full featured)
+@@ -1069,12 +1069,6 @@ DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_4, 5_10, 25Q2, 25Q4)
+     return bpf_traffic_account(skb, EGRESS, KVER_5_4, API(25Q2));
+ }
+ 
+-// Keep the Android 25Q2 traffic-accounting program for Android 17 on 5.4.
+-DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_4, 5_10, 26Q2, 26Q3)
+-(struct __sk_buff* skb) {
+-    return bpf_traffic_account(skb, EGRESS, KVER_5_4, API(25Q2));
+-}
+-
+ // Android U/V 5.10+ (tracing)
+ DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 5_10, INF, U, 25Q2)
+ (struct __sk_buff* skb) {
+@@ -1099,6 +1093,12 @@ DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 4_9, 4_19, T, V)
+     return bpf_traffic_account(skb, EGRESS, KVER_4_9, API(T));
+ }
+ 
++// Keep legacy traffic accounting on Android 17.0.
++DEFINE_NETD_BPF_PROG_RANGES(egress, stats, 4_9, 4_14, 26Q2, 26Q3)
++(struct __sk_buff* skb) {
++    return bpf_traffic_account(skb, EGRESS, KVER_4_9, API(T));
++}
++
+ // -----
+ 
+ // WARNING: Android T's non-updatable netd depends on the name of this program.
