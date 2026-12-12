@@ -1,0 +1,20 @@
+diff --git a/services/core/java/com/android/server/wm/TaskSnapshotConvertUtil.java b/services/core/java/com/android/server/wm/TaskSnapshotConvertUtil.java
+index d9d5ba45fe46..ddf6455d3592 100644
+--- a/services/core/java/com/android/server/wm/TaskSnapshotConvertUtil.java
++++ b/services/core/java/com/android/server/wm/TaskSnapshotConvertUtil.java
+@@ -123,7 +123,14 @@ public class TaskSnapshotConvertUtil {
+                     return null;
+                 }
+ 
+-                final Image.Plane[] planes = image.getPlanes();
++                final Image.Plane[] planes;
++                try {
++                    planes = image.getPlanes();
++                } catch (RuntimeException e) {
++                    Slog.w(TAG, "Failed to read task snapshot image planes, format="
++                            + pixelFormat, e);
++                    return null;
++                }
+                 if (planes.length != 1) {
+                     Slog.e(TAG, "Image reader cannot get plane");
+                     return null;
