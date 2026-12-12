@@ -1,0 +1,18 @@
+diff --git a/loader/bpfloader.rs b/loader/bpfloader.rs
+index f23d882..cbc9db8 100644
+--- a/loader/bpfloader.rs
++++ b/loader/bpfloader.rs
+@@ -559,6 +559,13 @@ fn is_user_build() -> Result<bool, anyhow::Error> {
+ }
+ 
+ fn libbpf_worker(file_desc: &BpfFileDesc) -> Result<(), anyhow::Error> {
++    if file_desc.filename == "/system/etc/bpf/bpfRingbufProg.bpf"
++        && kernel_version()? < kver(5, 10, 0)
++    {
++        info!("Skipping ring-buffer test on kernels below 5.10");
++        return Ok(());
++    }
++
+     info!("Loading {}", file_desc.filename);
+     if file_desc.skip_on_user && is_user_build()? {
+         info!("Skip loading {} on user build", file_desc.filename);
