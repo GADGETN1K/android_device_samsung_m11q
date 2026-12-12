@@ -1,0 +1,105 @@
+diff --git a/service/jni/com_android_server_connectivity_LocalNetEventListener.cpp b/service/jni/com_android_server_connectivity_LocalNetEventListener.cpp
+index 9e1c027b07..f88303c48d 100644
+--- a/service/jni/com_android_server_connectivity_LocalNetEventListener.cpp
++++ b/service/jni/com_android_server_connectivity_LocalNetEventListener.cpp
+@@ -25,6 +25,7 @@
+ #include <utils/misc.h>
+ 
+ #include "bpf/BpfUtils.h"
++#include "bpf/KernelUtils.h"
+ #include "libeventpolling/LocalNetEventHandler.h"
+ 
+ namespace android {
+@@ -32,6 +33,9 @@ namespace android {
+ using android::net::eventpolling::LocalNetEventHandler;
+ 
+ static jobject nativeGetLocalNetAccessRingbufFd(JNIEnv *env, jclass clazz) {
++    if (!android::bpf::isAtLeastKernelVersion(5, 10)) {
++        return nullptr;
++    }
+     android::base::unique_fd fd = LocalNetEventHandler::GetNewRingbufFd();
+     if (!fd.ok()) {
+         ALOGE("Failed to get local net event ring buffer.");
+@@ -42,6 +46,9 @@ static jobject nativeGetLocalNetAccessRingbufFd(JNIEnv *env, jclass clazz) {
+ 
+ static jintArray nativeConsumeAllLocalNetAccessEvents(JNIEnv *env,
+                                                       jclass clazz) {
++    if (!android::bpf::isAtLeastKernelVersion(5, 10)) {
++        return env->NewIntArray(0);
++    }
+     std::vector<uint32_t> uids_pids = LocalNetEventHandler::ConsumeAll();
+     if (uids_pids.empty()) {
+         return env->NewIntArray(0);
+diff --git a/service/native/libs/libeventpolling/LoopbackEventHandler.cpp b/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
+index 942bbf653b..87ff65bbfd 100644
+--- a/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
++++ b/service/native/libs/libeventpolling/LoopbackEventHandler.cpp
+@@ -16,6 +16,7 @@
+ #define LOG_TAG "LoopbackEventHandler"
+ 
+ #include "libeventpolling/LoopbackEventHandler.h"
++#include "bpf/KernelUtils.h"
+ 
+ #include <memory>
+ 
+@@ -80,6 +81,9 @@ LoopbackEventHandler::GetPoller() {
+ 
+ // static
+ bool LoopbackEventHandler::Start() {
++    if (!android::bpf::isAtLeastKernelVersion(5, 10)) {
++        return false;
++    }
+     bpf::RingbufEventPoller<LoopbackAccessEvent> *poller = GetPoller();
+     if (!poller) {
+         ALOGE("LoopbackEventHandler failed to get poller instance for Start.");
+@@ -90,6 +94,9 @@ bool LoopbackEventHandler::Start() {
+ 
+ // static
+ void LoopbackEventHandler::Stop() {
++    if (!android::bpf::isAtLeastKernelVersion(5, 10)) {
++        return;
++    }
+     bpf::RingbufEventPoller<LoopbackAccessEvent> *poller = GetPoller();
+     if (poller) {
+         poller->Stop();
+diff --git a/service/src/com/android/server/ConnectivityService.java b/service/src/com/android/server/ConnectivityService.java
+index 829be8e426..c840933fe1 100644
+--- a/service/src/com/android/server/ConnectivityService.java
++++ b/service/src/com/android/server/ConnectivityService.java
+@@ -2655,10 +2655,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
+                 ? mDeps.makeMultiProxyTracker(mContext, mHandler)
+                 : mDeps.makeProxyTracker(mContext, mHandler);
+ 
+-        // The BPF loader only pins the listener's ring buffer on supported kernels.
+-        if (mDeps.isAtLeastB() && new java.io.File(
+-                "/sys/fs/bpf/netd_shared/map_netd_local_net_note_op_ringbuf")
+-                .exists()) {
++        if (mDeps.isAtLeastB()) {
+             mLocalNetEventListener = mDeps.getLocalNetEventListener(
+                     mContext,
+                     mHandler.getLooper(),
+@@ -5140,10 +5137,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
+             mSatisfiedByLocalNetworkMetrics.start();
+         }
+ 
+-        // The loader may skip the ring buffer on older kernels.
+-        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled() && new java.io.File(
+-                "/sys/fs/bpf/netd_shared/map_netd_loopback_access_ringbuf")
+-                .exists()) {
++        if (mBpfNetMaps.isLoopbackAccessMetricsEnabled()) {
+             BpfEventPoller.nativeInitLoopbackEventConsumer();
+         }
+ 
+diff --git a/service/src/com/android/server/connectivity/LocalNetEventListener.java b/service/src/com/android/server/connectivity/LocalNetEventListener.java
+index e8d495ca81..f5b0a8f686 100644
+--- a/service/src/com/android/server/connectivity/LocalNetEventListener.java
++++ b/service/src/com/android/server/connectivity/LocalNetEventListener.java
+@@ -95,7 +95,7 @@ public class LocalNetEventListener {
+     }
+ 
+     public void start() {
+-        if (mStarted) {
++        if (mStarted || mRingbufFd == null) {
+             return;
+         }
+         if (mMetricsEnabled || mNoteOpsEnabled) {
