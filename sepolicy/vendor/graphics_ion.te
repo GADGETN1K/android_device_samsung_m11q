@@ -16,3 +16,19 @@ allow hal_camera_default ion_device:chr_file rw_file_perms;
 
 allow mediacodec ion_device:chr_file { getattr open read ioctl };
 allowxperm mediacodec ion_device:chr_file ioctl { 0x4900 0x4901 0x4904 0x4905 0x4906 };
+
+allow mediaprovider ion_device:chr_file { getattr open read ioctl };
+allowxperm mediaprovider ion_device:chr_file ioctl { 0x4901 0x4905 };
+allowxperm system_server ion_device:chr_file ioctl 0x4904;
+allow mediaswcodec ion_device:chr_file { getattr open read };
+allow mediaserver ion_device:chr_file { getattr open read };
+allowxperm system_server ion_device:chr_file ioctl 0x4902;
+allow { mediaserver mediaswcodec } ion_device:chr_file ioctl;
+allowxperm mediaserver ion_device:chr_file ioctl { 0x4900 0x4901 0x4902 0x4904 };
+allowxperm mediaswcodec ion_device:chr_file ioctl { 0x4901 0x4905 };
+allowxperm mediaserver ion_device:chr_file ioctl 0x4905;
+allowxperm mediaswcodec ion_device:chr_file ioctl 0x4902;
+allowxperm mediaswcodec ion_device:chr_file ioctl { 0x4900 0x4904 };
+allow priv_app ion_device:chr_file { getattr open read ioctl };
+allowxperm priv_app ion_device:chr_file ioctl { 0x4901 0x4905 };
+allowxperm untrusted_app_34 ion_device:chr_file ioctl { 0x4900 0x4902 0x4904 };
