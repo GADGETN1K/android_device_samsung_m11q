@@ -267,3 +267,9 @@ TARGET_KERNEL_ADDITIONAL_FLAGS += AR=llvm-ar NM=llvm-nm OBJDUMP=llvm-objdump \
 BOARD_USES_FULL_RECOVERY_IMAGE := false
 
 AB_OTA_UPDATER := false
+
+# Allow the legacy gralloc mapper on m11q.
+$(call soong_config_set_bool,libui,legacy_gralloc,true)
+
+# Qualcomm camera and DSP blobs use legacy ION on kernel 4.9.
+$(call soong_config_set_bool,libion,legacy_impl,true)

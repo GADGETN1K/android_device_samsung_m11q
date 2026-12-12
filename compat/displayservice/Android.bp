@@ -1,0 +1,10 @@
+// Source: prebuilts/vndk/v30/arm64/arch-arm-armv8-a/shared/vndk-core/android.frameworks.displayservice@1.0.so
+cc_prebuilt_library_shared {
+    name: "m11q_displayservice_vndk30",
+    stem: "android.frameworks.displayservice@1.0",
+    srcs: ["android.frameworks.displayservice@1.0.so"],
+    compile_multilib: "32",
+    vendor: true,
+    strip: { none: true },
+    shared_libs: ["libhidlbase", "liblog", "libutils", "libcutils", "libc++"],
+}

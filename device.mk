@@ -411,3 +411,5 @@ $(call inherit-product, vendor/samsung/m11q/m11q-vendor.mk)
 # intentionally deferred until the package/native gates pass.
 
 # $(call inherit-product, device/samsung/m11q/ims/ims.mk)
+
+PRODUCT_PACKAGES += m11q_displayservice_vndk30

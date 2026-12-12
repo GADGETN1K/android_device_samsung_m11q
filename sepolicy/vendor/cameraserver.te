@@ -1,3 +1,7 @@
 dontaudit cameraserver property_socket:sock_file write;
 dontaudit cameraserver init:unix_stream_socket connectto;
 dontaudit cameraserver system_prop:property_service set;
+
+# Legacy gralloc imports ION buffers inside cameraserver.
+allow cameraserver ion_device:chr_file { getattr open read ioctl };
+allowxperm cameraserver ion_device:chr_file ioctl { 0x4901 0x4905 0x4906 };
