@@ -1,0 +1,17 @@
+diff --git a/wifi/aidl/default/wifi_chip.cpp b/wifi/aidl/default/wifi_chip.cpp
+index e4725130ad..3021698952 100644
+--- a/wifi/aidl/default/wifi_chip.cpp
++++ b/wifi/aidl/default/wifi_chip.cpp
+@@ -1502,8 +1502,10 @@ ndk::ScopedAStatus WifiChip::handleChipConfiguration(
+                      version_info.first.firmwareDescription.c_str());
+         property_set("vendor.wlan.driver.version", version_info.first.driverDescription.c_str());
+     }
+-    // Get the driver supported interface combination.
+-    retrieveDynamicIfaceCombination();
++    // Keep the static STA/AP modes on legacy chips that switch firmware modes.
++    if (mode_id == feature_flags::chip_mode_ids::kV3) {
++        retrieveDynamicIfaceCombination();
++    }
+ 
+     return ndk::ScopedAStatus::ok();
+ }
