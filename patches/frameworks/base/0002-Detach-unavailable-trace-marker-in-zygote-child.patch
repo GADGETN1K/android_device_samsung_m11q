@@ -1,0 +1,17 @@
+diff --git a/core/jni/fd_utils.cpp b/core/jni/fd_utils.cpp
+index f00813c4973d..6682372d9918 100644
+--- a/core/jni/fd_utils.cpp
++++ b/core/jni/fd_utils.cpp
+@@ -351,6 +351,12 @@ void FileDescriptorInfo::ReopenOrDetach(fail_fn_t fail_fn) const {
+   const int new_fd = TEMP_FAILURE_RETRY(open(file_path.c_str(), open_flags));
+ 
+   if (new_fd == -1) {
++    if (errno == EACCES &&
++        (file_path == "/sys/kernel/tracing/trace_marker" ||
++         file_path == "/sys/kernel/debug/tracing/trace_marker")) {
++      // Tracing is optional. Detach the inherited marker if it cannot be reopened.
++      return DetachSocket(fail_fn);
++    }
+     fail_fn(android::base::StringPrintf("Failed open(%s, %i): %s",
+                                         file_path.c_str(),
+                                         open_flags,
