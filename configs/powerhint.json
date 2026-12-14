@@ -1,0 +1,29 @@
+{
+    "Nodes": [
+        {
+            "Name": "CpuMinFreq",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq",
+            "Values": [
+                "1401600",
+                "1036800",
+                "652800"
+            ],
+            "DefaultIndex": 2,
+            "ResetOnInit": true
+        }
+    ],
+    "Actions": [
+        {
+            "PowerHint": "INTERACTION",
+            "Node": "CpuMinFreq",
+            "Duration": 120,
+            "Value": "1036800"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "CpuMinFreq",
+            "Duration": 500,
+            "Value": "1401600"
+        }
+    ]
+}

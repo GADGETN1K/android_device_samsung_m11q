@@ -1,0 +1,60 @@
+diff --git a/power-libperfmgr/Android.bp b/power-libperfmgr/Android.bp
+index af0b373..f69b7ac 100644
+--- a/power-libperfmgr/Android.bp
++++ b/power-libperfmgr/Android.bp
+@@ -31,7 +31,6 @@ cc_binary {
+         "libcutils",
+         "libdl",
+         "liblog",
+-        "libperfmgr",
+         "libprocessgroup",
+         "libutils",
+         "pixel-power-ext-V1-ndk",
+@@ -39,6 +38,7 @@ cc_binary {
+         "libfmq",
+     ],
+     static_libs: [
++        "libperfmgr",
+         "libaconfig_storage_read_api_cc",
+         "libgmock",
+         "libgtest",
+diff --git a/power-libperfmgr/aidl/service.cpp b/power-libperfmgr/aidl/service.cpp
+index 329edc8..8cc87e2 100644
+--- a/power-libperfmgr/aidl/service.cpp
++++ b/power-libperfmgr/aidl/service.cpp
+@@ -37,16 +37,6 @@ using ::android::perfmgr::HintManager;
+ 
+ constexpr std::string_view kPowerHalInitProp("vendor.powerhal.init");
+ 
+-namespace aidl::google::hardware::power::impl::pixel {
+-// A device's mode_extension_lib can define this to serve its own binder
+-// extension of IPower (e.g. a vendor interface its blobs look up through
+-// AIBinder_getExtension) in place of the Pixel IPowerExt.
+-__attribute__((weak)) ndk::SpAIBinder createDeviceSpecificExtension() {
+-    return ndk::SpAIBinder();
+-}
+-}  // namespace aidl::google::hardware::power::impl::pixel
+-using aidl::google::hardware::power::impl::pixel::createDeviceSpecificExtension;
+-
+ int main() {
+     android::base::SetDefaultTag(LOG_TAG);
+     android::base::SetMinimumLogSeverity(android::base::INFO);
+@@ -71,16 +61,11 @@ int main() {
+ 
+     // extension service
+     std::shared_ptr<PowerExt> pwExt = ndk::SharedRefBase::make<PowerExt>();
+-    ndk::SpAIBinder pwExtBinder = createDeviceSpecificExtension();
+-    if (pwExtBinder.get() == nullptr) {
+-        pwExtBinder = pwExt->asBinder();
+-    } else {
+-        LOG(INFO) << "Using the device-specific IPower extension";
+-    }
++    auto pwExtBinder = pwExt->asBinder();
+     AIBinder_setMinSchedulerPolicy(pwExtBinder.get(), SCHED_NORMAL, -20);
+ 
+     // attach the extension to the same binder we will be registering
+-    CHECK(STATUS_OK == AIBinder_setExtension(pwBinder.get(), pwExtBinder.get()));
++    CHECK(STATUS_OK == AIBinder_setExtension(pwBinder.get(), pwExt->asBinder().get()));
+ 
+     const std::string instance = std::string() + Power::descriptor + "/default";
+     binder_status_t status = AServiceManager_addService(pw->asBinder().get(), instance.c_str());

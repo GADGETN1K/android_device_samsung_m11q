@@ -264,7 +264,7 @@ PRODUCT_PACKAGES += \
 
 # Power
 PRODUCT_PACKAGES += \
-    android.hardware.power-service-qti \
+    android.hardware.power-service.lineage-libperfmgr \
     android.hardware.power@1.2.vendor \
     vendor.qti.hardware.perf@2.2.vendor:32
 
@@ -273,8 +273,6 @@ PRODUCT_PACKAGES += \
     android.hardware.sensors@1.0-impl \
     android.hardware.sensors@1.0-service
 
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
 # VNDK
 PRODUCT_COPY_FILES += \
@@ -428,3 +426,16 @@ PRODUCT_PACKAGES += libsqlite.vendor:32
 PRODUCT_PACKAGES += m11q_displayservice_vndk30
 
 PRODUCT_PACKAGES += libprotobuf-cpp-full-3.9.1-vendorcompat:32
+PRODUCT_PACKAGES += android.hardware.nfc@1.1.vendor:32
+PRODUCT_PACKAGES += android.hardware.nfc@1.2.vendor:32
+
+# Lineage Power HAL
+PRODUCT_SOONG_NAMESPACES += hardware/lineage/interfaces/power-libperfmgr
+PRODUCT_COPY_FILES += $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json
+
+PRODUCT_SOONG_NAMESPACES += hardware/google/interfaces
+PRODUCT_PACKAGES += pixel-power-ext-V1-ndk.vendor:64
+
+PRODUCT_COPY_FILES += vendor/samsung/m11q/proprietary/vendor/lib64/sensors.ssc.so:$(TARGET_COPY_OUT_VENDOR)/lib64/hw/sensors.msm8953.so
+
+PRODUCT_PACKAGES += libpower.vendor:64

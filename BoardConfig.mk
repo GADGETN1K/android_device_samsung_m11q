@@ -273,3 +273,8 @@ $(call soong_config_set_bool,libui,legacy_gralloc,true)
 
 # Qualcomm camera and DSP blobs use legacy ION on kernel 4.9.
 $(call soong_config_set_bool,libion,legacy_impl,true)
+
+# Use device-specific Samsung HAL headers.
+$(call soong_config_set,samsungVars,target_specific_header_path,device/samsung/m11q/include)
+
+include device/lineage/sepolicy/libperfmgr/sepolicy.mk
